@@ -5782,7 +5782,17 @@
             }
 
             function goNext() {
-                goTo(current + 1);
+                const target = current + 1;
+                if (goTo(target) || !locked) return;
+                // A tap that lands while a page is still sliding in would be lost
+                // (easy on a revisit, when buttons are already visible): keep it
+                // and go as soon as the slide finishes.
+                let tries = 0;
+                (function retry() {
+                    if (current >= target) return;
+                    if (goTo(target)) return;
+                    if (++tries < 25) setTimeout(retry, 80);
+                })();
             }
 
             function goBack() {
@@ -6653,9 +6663,7 @@
             "base": 0
         };
     </script>
-    <script src="https://dilsecraft.com/assets/js/gift-goto.js?v=1792833123" defer></script>
-    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"b829803ad220478c8fd07043c1446b18","r":1,"spa":2}'
-        crossorigin="anonymous"></script>
+    <script src="../../assets/js/gift-goto.js" defer></script>
 </body>
 
 </html>
