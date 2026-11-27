@@ -3833,9 +3833,12 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
+            overflow-y: auto; /* short phones: scroll instead of cutting the top off */
             background: radial-gradient(120% 100% at 50% 0%, #FFF6F8 0%, #FDE7EE 55%, #F9DBE5 100%);
             transition: opacity .8s ease, visibility 0s linear .8s;
         }
+
+        #gate > .gate-card { margin: auto; }
 
         #gate.done { opacity: 0; visibility: hidden; pointer-events: none; }
 
@@ -3855,6 +3858,42 @@
             filter: drop-shadow(0 10px 22px rgba(225, 59, 111, .4));
             animation: seal-beat 1.6s ease-in-out infinite;
         }
+
+        .gate-music {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 44px;
+            margin: -4px 0 18px;
+            padding: 9px 20px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(225, 59, 111, .28);
+            background: #fff;
+            color: #C2274B;
+            font-size: .95rem;
+            font-weight: 600;
+            box-shadow: 0 6px 16px rgba(190, 60, 100, .18);
+            cursor: pointer;
+            transition: transform .25s var(--ease-out);
+        }
+
+        .gate-music:active { transform: scale(.96); }
+
+        .gm-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 14px; }
+
+        .gm-bars i {
+            display: block;
+            width: 3px;
+            height: 100%;
+            border-radius: 2px;
+            background: #E13B6F;
+            transform: scaleY(.35);
+            transform-origin: bottom;
+        }
+
+        .gate-music.is-playing .gm-bars i { animation: eq 1s ease-in-out infinite; }
+        .gate-music.is-playing .gm-bars i:nth-child(2) { animation-delay: -.35s; }
+        .gate-music.is-playing .gm-bars i:nth-child(3) { animation-delay: -.7s; }
 
         .gate-eyebrow {
             margin: 0 0 6px;
@@ -4236,6 +4275,9 @@
 @media (prefers-reduced-motion:reduce){#preloader *{animation:none!important}}
 /* ===== LOADER END ===== */
     </style>
+    <!-- Vercel Web Analytics -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
 <body data-step="1" data-dir="fwd">
@@ -4739,6 +4781,10 @@
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-card">
     <svg class="gate-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    <button class="gate-music" id="gateMusic" type="button" aria-pressed="false">
+      <span class="gm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="gateMusicLabel">Play our song 🎵</span>
+    </button>
     <p class="gate-eyebrow">Hey Orio…</p>
     <h2 class="gate-title" id="gateTitle">I made something for you 💌</h2>
     <p class="gate-sub" id="gateSub">Do you want to see it?</p>
@@ -4760,7 +4806,23 @@
   if (!gate) return;
   var yes = document.getElementById('gateYes'),
       no  = document.getElementById('gateNo'),
-      sub = document.getElementById('gateSub');
+      sub = document.getElementById('gateSub'),
+      gm  = document.getElementById('gateMusic'),
+      gmLabel = document.getElementById('gateMusicLabel');
+
+  /* "Play our song": an explicit tap is the surest way to start sound on
+     iPhone Safari. Once it's playing, the same button pauses / resumes. */
+  window.__dscGateMusicUI = function(playing, failed){
+    if (failed) { gm.hidden = true; return; }
+    gm.classList.toggle('is-playing', !!playing);
+    gm.setAttribute('aria-pressed', String(!!playing));
+    gmLabel.textContent = playing ? 'Our song is playing ♪' : 'Play our song 🎵';
+  };
+  gm.addEventListener('click', function(){
+    var m = window.__dscMusic;
+    if (!m) return;
+    if (m.started()) m.toggle(); else m.play();
+  });
   var PLEAS = ['Are you sure? 🥺', 'Please? 🥹', 'Pretty please? 💗', 'I made it just for you 😭', 'Okay, just press Yes 😌'];
   var tries = 0;
 
@@ -4784,12 +4846,14 @@
     var nW = no.offsetWidth + 8, nH = no.offsetHeight + 8;
     var baseL = box.left + no.offsetLeft - 4, baseT = box.top + no.offsetTop - 4;
     var pad = 12, margin = 10, best = null;
+    var mr = gm.hidden ? null : gm.getBoundingClientRect(); // keep off the song button too
     for (var i = 0; i < 80; i++) {
       var reach = 90 + i * 2;
       var x = Math.random() * reach * 2 - reach, y = Math.random() * reach * 1.4 - reach * 0.7;
       var L = baseL + x, T = baseT + y, R = L + nW, B = T + nH;
       var onScreen = L >= margin && R <= innerWidth - margin && T >= margin && B <= innerHeight - margin;
-      var clear = R < yL - pad || L > yR + pad || B < yT - pad || T > yB + pad;
+      var clear = (R < yL - pad || L > yR + pad || B < yT - pad || T > yB + pad) &&
+                  (!mr || R < mr.left - pad || L > mr.right + pad || B < mr.top - pad || T > mr.bottom + pad);
       if (onScreen && clear) { best = [x, y]; break; }
     }
     if (!best) best = [0, Math.max(0, yB + pad - baseT)]; // just below Yes
@@ -4840,6 +4904,7 @@
     sub.textContent = 'Do you want to see it?';
     sad.hidden = true;
     card.hidden = false;
+    if (window.__dscMusic) window.__dscGateMusicUI(window.__dscMusic.playing());
     gate.hidden = false;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       gate.classList.remove('done');
@@ -6392,6 +6457,15 @@
                     else ok();
                 }
                 armEvents.forEach((ev) => document.addEventListener(ev, autoStart, { passive: true }));
+
+                // Lets the "Play our song" button on the first screen drive the same audio.
+                window.__dscMusic = {
+                    started: () => musicStarted,
+                    playing: () => !!audio && !audio.paused,
+                    play: () => { if (!musicFailed && audio) autoStart(); },
+                    toggle: toggleMusic
+                };
+
                 autoStart();
             }
 
@@ -6445,6 +6519,7 @@
                     musicInvite.classList.toggle("is-playing", playing);
                     musicLabel.textContent = fmt(playing ? T.step1.musicPlaying : T.step1.musicPaused);
                 }
+                if (window.__dscGateMusicUI) window.__dscGateMusicUI(playing);
             }
 
             function onMusicError() {
@@ -6452,6 +6527,7 @@
                 musicFailed = true;
                 musicToggle.classList.add("is-hidden");
                 musicToggle.tabIndex = -1;
+                if (window.__dscGateMusicUI) window.__dscGateMusicUI(false, true); // no song file: hide its button
                 if (musicStarted || document.activeElement === musicInvite) {
                     musicInvite.classList.remove("is-playing");
                     musicInvite.classList.add("is-missing");
