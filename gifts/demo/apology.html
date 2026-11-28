@@ -21,7 +21,7 @@
             "song_custom_name": "",
             "song_uploaded": false,
             "audio": "",
-            "song_url": "../../assets/Mera%20Dil%20Bhi%20Kitna%20Pagal%20Hai_320%28KoshalWorld.Com%29.mp3",
+            "song_url": "../../assets/mera-dil-bhi-kitna-pagal-hai.mp3",
             "song_title": ""
         };
         window.__GIFT_SOUNDS__ = "https:\/\/dilsecraft.com\/assets\/gifts\/sounds\/";
@@ -4273,6 +4273,16 @@
 .pl-meta b{font-weight:400;font-variant-numeric:tabular-nums}
 .pl-foot{position:absolute;bottom:24px;font-family:'PlayfairIt',Georgia,serif;font-style:italic;color:#cba3ab;font-size:13px;margin:0}
 @media (prefers-reduced-motion:reduce){#preloader *{animation:none!important}}
+/* before the first tap: "Tap to open" in place of the typing + progress */
+#preloader.pl-waiting{cursor:pointer}
+#preloader.pl-waiting .pl-type,#preloader.pl-waiting .pl-km,#preloader.pl-waiting .pl-bar,#preloader.pl-waiting .pl-meta{visibility:hidden}
+.pl-tap{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
+  min-height:56px;padding:0 34px;border:0;border-radius:999px;cursor:pointer;
+  font-family:'Playfair',Georgia,serif;font-size:19px;color:#fff;white-space:nowrap;
+  background:linear-gradient(135deg,#E8507A,#C2274B);box-shadow:0 14px 30px -10px rgba(194,39,75,.6);
+  animation:plTapPulse 1.8s ease-in-out infinite}
+#preloader.pl-waiting .pl-tap{display:inline-flex;align-items:center}
+@keyframes plTapPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
 /* ===== LOADER END ===== */
     </style>
     <!-- Vercel Web Analytics -->
@@ -4282,7 +4292,7 @@
 
 <body data-step="1" data-dir="fwd">
 <!-- ===== LOADER START ===== -->
-<div id="preloader" role="status" aria-label="Loading">
+<div id="preloader" class="pl-waiting" role="status" aria-label="Loading">
   <div class="pl-floaties" aria-hidden="true"></div>
   <div class="pl-ring" style="width:300px;height:300px" aria-hidden="true"></div>
   <div class="pl-ring" style="width:480px;height:480px;animation-delay:1.4s" aria-hidden="true"></div>
@@ -4299,6 +4309,7 @@
 
   <div class="pl-bar"><i id="plFill"></i></div>
   <div class="pl-meta"><span>Preparing something for you</span><b id="plPct">000%</b></div>
+  <button class="pl-tap" id="plTap" type="button">Tap to open 💌</button>
 
   <p class="pl-foot">Made with love by Saurav · Only for Rhythm 💕</p>
 </div>
@@ -4366,8 +4377,20 @@
     }, Math.max(0, MIN - (Date.now() - start)));
   }
 
-  target = 1/LINES.length*100;
-  type();
+  /* Wait for one tap: it's the only thing that lets a phone play the song
+     with sound, so the music and the loader start together. */
+  var begun = false, tapBtn = document.getElementById('plTap');
+  function begin(){
+    if (begun) return;
+    begun = true;
+    if (window.__dscMusic) window.__dscMusic.play();   // inside the tap = allowed to play
+    pl.classList.remove('pl-waiting');
+    start = Date.now();
+    target = 1/LINES.length*100;
+    type();
+  }
+  pl.addEventListener('click', begin);
+  if (tapBtn) setTimeout(function(){ try { tapBtn.focus({ preventScroll: true }); } catch (e) {} }, 300);
 })();
 // ===== LOADER END =====
 </script>
