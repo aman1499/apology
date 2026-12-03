@@ -3747,6 +3747,69 @@
             .sp-bow, .sp-box, .sp-heartgrid, .sp-heartgrid .h, .sp-cat, .sp-panel.is-active, .sp-promise.is-revealed { animation: none !important; }
         }
 
+        /* Voice note on the last page */
+        .voice-card {
+            width: 100%;
+            max-width: 440px;
+            margin: 22px auto 0;
+            padding: 18px 18px 16px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, .86);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+
+        .voice-title {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: clamp(1.15rem, 4.6vw, 1.35rem);
+            color: var(--rose-deep);
+        }
+
+        .voice-sub { margin: 4px 0 14px; font-size: .95rem; color: var(--ink-soft); }
+
+        .voice-player { display: flex; align-items: center; gap: 12px; }
+
+        .voice-btn {
+            flex: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(135deg, #E8507A, #C2274B);
+            box-shadow: 0 10px 22px -8px rgba(194, 39, 75, .6);
+        }
+
+        .voice-btn svg { width: 22px; height: 22px; fill: currentColor; }
+        .voice-btn .vb-pause, .voice-card.is-playing .voice-btn .vb-play { display: none; }
+        .voice-card.is-playing .voice-btn .vb-pause { display: block; }
+        .voice-card.is-playing .voice-btn { animation: seal-beat 1.6s ease-in-out infinite; }
+
+        .voice-seek { flex: 1; min-width: 0; height: 28px; accent-color: #C2274B; }
+        .voice-time { flex: none; font-size: .8rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+        /* ===== Phone polish ===== */
+        @media (max-width: 640px) {
+            /* Sunflowers: only on the first page, small and tucked into the
+               corners, so they never sit on a button or a line of text. */
+            body:not([data-step="1"]) .bouquet { display: none; }
+            .bouquet { width: clamp(64px, 19vw, 82px); opacity: .92; }
+            .bouquet--left { left: -6px; }
+            .bouquet--right { right: -6px; }
+        }
+
+        @media (max-width: 640px) and (max-height: 720px) {
+            /* Short phones (iPhone SE…): keep the first page on one screen */
+            .envelope-wrap { width: min(250px, 68vw); }
+            .env-cute { width: 92px; margin-bottom: -14px; }
+        }
+
+        /* Solid card: the bows behind it no longer show through as pale ghosts */
+        .sp-card { background: #fff; }
+
         /* Love letter opened from "A letter for you" */
         #loveLetter {
             position: fixed;
@@ -5342,6 +5405,55 @@
                     </div>
                 </div>
 
+                <!-- Voice note: "please listen, put earphones on" -->
+                <div class="voice-card reveal" data-gap="500" id="voiceCard">
+                    <p class="voice-title">Please listen to this audio 🎧</p>
+                    <p class="voice-sub">Put your earphones on</p>
+                    <div class="voice-player">
+                        <button class="voice-btn" id="voiceBtn" type="button" aria-label="Play the voice note">
+                            <svg class="vb-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                            <svg class="vb-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                        </button>
+                        <input class="voice-seek" id="voiceSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Voice note position">
+                        <span class="voice-time" id="voiceTime">0:00 / 10:50</span>
+                    </div>
+                    <audio id="voiceAudio" src="../../assets/voice-note.m4a" preload="none"></audio>
+                </div>
+                <script>
+                (function(){
+                    var card = document.getElementById('voiceCard'),
+                        btn = document.getElementById('voiceBtn'),
+                        seek = document.getElementById('voiceSeek'),
+                        time = document.getElementById('voiceTime'),
+                        a = document.getElementById('voiceAudio');
+                    if (!card || !a) return;
+                    var songWasPlaying = false, dragging = false;
+                    function fmt(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+                    function dur(){ return isFinite(a.duration) && a.duration > 0 ? a.duration : 650; }
+                    function paint(){
+                        if (!dragging) seek.value = Math.round(a.currentTime / dur() * 1000);
+                        time.textContent = fmt(a.currentTime) + ' / ' + fmt(dur());
+                    }
+                    /* The background song steps aside while the voice note plays, and comes back after. */
+                    function songOff(){ var m = window.__dscMusic; if (m && m.playing()) { songWasPlaying = true; m.toggle(); } }
+                    function songBack(){ var m = window.__dscMusic; if (songWasPlaying && m && !m.playing()) m.toggle(); songWasPlaying = false; }
+                    btn.addEventListener('click', function(){
+                        if (a.paused) { songOff(); a.play().catch(function(){ songBack(); }); }
+                        else a.pause();
+                    });
+                    a.addEventListener('play', function(){ card.classList.add('is-playing'); btn.setAttribute('aria-label', 'Pause the voice note'); });
+                    a.addEventListener('pause', function(){ card.classList.remove('is-playing'); btn.setAttribute('aria-label', 'Play the voice note'); if (!document.hidden) songBack(); });
+                    a.addEventListener('ended', function(){ a.currentTime = 0; paint(); });
+                    a.addEventListener('timeupdate', paint);
+                    a.addEventListener('loadedmetadata', paint);
+                    seek.addEventListener('input', function(){ dragging = true; time.textContent = fmt(seek.value / 1000 * dur()) + ' / ' + fmt(dur()); });
+                    seek.addEventListener('change', function(){ dragging = false; a.currentTime = seek.value / 1000 * dur(); paint(); });
+                    /* "Start from the beginning" or leaving the page: stop the voice note */
+                    document.addEventListener('visibilitychange', function(){ if (document.hidden) { if (!a.paused) a.pause(); } else if (a.paused) songBack(); });
+                    window.__dscStopVoice = function(){ if (!a.paused) a.pause(); };
+                })();
+                </script>
+
                 <div class="cta reveal" data-gap="600">
                     <button class="btn btn-primary btn-hug" id="hugBtn" type="button">
             <span data-bind="text.step6.hugButton">Give Me A Hug 🫂</span>
@@ -6367,6 +6479,7 @@
 
             function restart() {
                 // Back to the "I made something for you" screen, with every surprise closed again
+                if (window.__dscStopVoice) window.__dscStopVoice();
                 if (window.__dscShowGate) window.__dscShowGate();
                 if (window.__dscResetSurprise) window.__dscResetSurprise();
                 closeHug(false);
