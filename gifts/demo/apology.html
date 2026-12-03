@@ -3693,6 +3693,25 @@
             .sp-bow, .sp-box, .sp-heartgrid, .sp-heartgrid .h, .sp-cat, .sp-panel.is-active, .sp-promise.is-revealed { animation: none !important; }
         }
 
+        /* ===== Phone polish ===== */
+        @media (max-width: 640px) {
+            /* Sunflowers: only on the first page, small and tucked into the
+               corners, so they never sit on a button or a line of text. */
+            body:not([data-step="1"]) .bouquet { display: none; }
+            .bouquet { width: clamp(64px, 19vw, 82px); opacity: .92; }
+            .bouquet--left { left: -6px; }
+            .bouquet--right { right: -6px; }
+        }
+
+        @media (max-width: 640px) and (max-height: 720px) {
+            /* Short phones (iPhone SE…): keep the first page on one screen */
+            .envelope-wrap { width: min(250px, 68vw); }
+            .env-cute { width: 92px; margin-bottom: -14px; }
+        }
+
+        /* Solid card: the bows behind it no longer show through as pale ghosts */
+        .sp-card { background: #fff; }
+
         /* Love letter opened from "A letter for you" */
         #loveLetter {
             position: fixed;
