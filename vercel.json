@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/gifts/demo/bubu-dudu.html" }
+  ]
+}
