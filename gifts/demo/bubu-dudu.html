@@ -24,7 +24,7 @@
             "song_url": "../../assets/ranjheya-ve.mp3",
             "song_title": ""
         };
-        window.__GIFT_SOUNDS__ = "https:\/\/dilsecraft.com\/assets\/gifts\/sounds\/";
+        window.__GIFT_SOUNDS__ = "";
         window.__GIFT_DEMO__ = true;
         window.__GIFT_PREVIEW__ = true;
         window.__GIFT_TOKEN__ = null;
@@ -52,28 +52,11 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Private preview</title>
-    <meta name="description" content="Builder preview — not for sharing.">
+    <title>For you 💌</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="googlebot" content="noindex, nofollow">
     <meta name="googlebot-news" content="noindex, nofollow">
     <meta name="googlebot-image" content="noindex">
-    <meta property="og:title" content="Private preview">
-    <meta property="og:description" content="Builder preview — not for sharing.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://dilsecraft.com/gifts/demo/apology">
-    <meta property="og:site_name" content="DilSeCraft">
-    <meta property="og:image" content="https://dilsecraft.com/assets/gifts/og-vault-share.png?v=1790837205">
-    <meta property="og:image:secure_url" content="https://dilsecraft.com/assets/gifts/og-vault-share.png?v=1790837205">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:alt" content="Builder preview">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Private preview">
-    <meta name="twitter:description" content="Builder preview — not for sharing.">
-    <meta name="twitter:image" content="https://dilsecraft.com/assets/gifts/og-vault-share.png?v=1790837205">
-    <meta name="twitter:image:alt" content="Builder preview">
 
     <meta name="color-scheme" content="light only">
     <meta name="theme-color" content="#FFF6F0">
@@ -3853,7 +3836,7 @@
             z-index: 4;
             width: clamp(92px, 22vw, 128px);
             height: auto;
-            margin-top: -14px; /* rests on the paper's bottom edge without covering any words */
+            margin-top: 6px; /* sits just below the paper: a scrolling letter shows words right up to its edge */
             transform-origin: 50% 100%;
             filter: drop-shadow(0 8px 12px rgba(120, 60, 40, .22));
             animation: ll-teddy 3.4s ease-in-out infinite;
@@ -5288,16 +5271,16 @@
                     <div class="ask-panel" data-panel="ask">
                         <h2 class="display ask-q" id="s5-title" tabindex="-1" data-focus data-bind="text.step5.question">Will you be mine forever?</h2>
                         <div class="btn-row ask-buttons">
-                            <button class="btn btn-primary" id="yesBtn" type="button"><span data-bind="text.step5.yes">YES ❤️</span></button>
-                            <button class="btn btn-ghost" id="madBtn" type="button"><span data-bind="text.step5.mad">Still mad 😤</span></button>
+                            <button class="btn btn-primary" id="yesBtn" type="button"><span data-bind="text.step5.yes">YES 💍❤️</span></button>
+                            <button class="btn btn-ghost" id="madBtn" type="button"><span data-bind="text.step5.mad">Let me think 🙈</span></button>
                         </div>
-                        <p class="ask-note" data-bind="text.step5.note">Honest answers only — both are okay.</p>
+                        <p class="ask-note" data-bind="text.step5.note">Dudu will wait for your answer, Bubu. ❤️</p>
                     </div>
 
                     <!-- Yes -->
                     <div class="ask-panel" data-panel="yes" aria-hidden="true">
                         <p class="yay" tabindex="-1" data-panel-focus data-bind="text.step5.yay">YAY 🥹❤️</p>
-                        <p class="ask-line" data-bind="text.step5.yayLine">I promise I’ll try to do better.</p>
+                        <p class="ask-line" data-bind="text.step5.yayLine">Dudu promises to make you the happiest, forever. 💍</p>
                         <div class="cta">
                             <button class="btn btn-primary" type="button" data-next>
                 <span data-bind="text.step5.continue">Continue</span><span class="arrow" aria-hidden="true">→</span>
@@ -5307,15 +5290,15 @@
 
                     <!-- Still mad -->
                     <div class="ask-panel" data-panel="mad" aria-hidden="true">
-                        <p class="mad-title" tabindex="-1" data-panel-focus data-bind="text.step5.madTitle">Fair enough 😭</p>
-                        <p class="ask-line" data-bind="text.step5.madLine1">I probably deserve that.</p>
-                        <p class="ask-line ask-line--soft" data-bind="text.step5.madLine2">But I’m still genuinely sorry.</p>
+                        <p class="mad-title" tabindex="-1" data-panel-focus data-bind="text.step5.madTitle">Take your time 🥺</p>
+                        <p class="ask-line" data-bind="text.step5.madLine1">Dudu will wait for you, Bubu.</p>
+                        <p class="ask-line ask-line--soft" data-bind="text.step5.madLine2">Jitna bhi time lage, main yahin hoon. ❤️</p>
                         <div class="cta">
                             <button class="btn btn-primary" type="button" data-next>
                 <span data-bind="text.step5.listening">Okay, I’m listening ❤️</span>
               </button>
                         </div>
-                        <button class="btn-text forgive-anyway" id="forgiveAnyway" type="button" data-bind="text.step5.forgiveAnyway">Actually… I forgive you</button>
+                        <button class="btn-text forgive-anyway" id="forgiveAnyway" type="button" data-bind="text.step5.forgiveAnyway">Actually… YES 💍</button>
                     </div>
                 </div>
             </div>
@@ -5514,17 +5497,17 @@
                 step5: {
                     lead: "Okay… one last question.",
                     question: "Will you be mine forever?",
-                    yes: "YES ❤️",
-                    mad: "Still mad 😤",
-                    note: "Honest answers only — both are okay.",
+                    yes: "YES 💍❤️",
+                    mad: "Let me think 🙈",
+                    note: "Dudu will wait for your answer, Bubu. ❤️",
                     yay: "YAY 🥹❤️",
-                    yayLine: "I promise I’ll try to do better.",
+                    yayLine: "Dudu promises to make you the happiest, forever. 💍",
                     continue: "Continue",
-                    madTitle: "Fair enough 😭",
-                    madLine1: "I probably deserve that.",
-                    madLine2: "But I’m still genuinely sorry.",
+                    madTitle: "Take your time 🥺",
+                    madLine1: "Dudu will wait for you, Bubu.",
+                    madLine2: "Jitna bhi time lage, main yahin hoon. ❤️",
                     listening: "Okay, I’m listening ❤️",
-                    forgiveAnyway: "Actually… I forgive you"
+                    forgiveAnyway: "Actually… YES 💍"
                 },
                 step6: {
                     heading: "One last thing…",
@@ -5536,7 +5519,7 @@
                     hugButton: "Give Me A Hug 🫂",
                     close: "Close",
                     restart: "Start from the beginning",
-                    brand: "Made with love on DilSeCraft"
+                    brand: ""
                 }
             }
         };
