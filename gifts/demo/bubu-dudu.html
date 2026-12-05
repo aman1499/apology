@@ -6948,6 +6948,7 @@
           var el = m.target;
           if (!el.classList.contains('is-active') || STEP_NAMES[el.id] === step) return;
           track('step', { to: STEP_NAMES[el.id], from: step, secondsOnPrevious: secs(Date.now() - stepSince) });
+          if (STEP_NAMES[el.id] === '3-memories') track('screen-memories');
           step = STEP_NAMES[el.id];
           stepSince = Date.now();
         });
@@ -6956,6 +6957,25 @@
         var el = document.getElementById(id);
         if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] });
       });
+
+      /* ---- Reached the promises/surprises screen ---- */
+      (function hookSurprise(tries){
+        if (window.__dscOpenSurprise && !window.__dscOpenSurprise.__tracked) {
+          var orig = window.__dscOpenSurprise;
+          window.__dscOpenSurprise = function(){ track('screen-promises'); return orig.apply(this, arguments); };
+          window.__dscOpenSurprise.__tracked = true;
+        } else if (tries < 50) { setTimeout(function(){ hookSurprise(tries + 1); }, 200); }
+      })(0);
+
+      /* ---- Background song started (separate from the voice note) ---- */
+      var songPlayed = false;
+      var _play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function(){
+        try {
+          if (!songPlayed && /ranjheya-ve/.test(this.src || this.currentSrc || '')) { songPlayed = true; track('song-play'); }
+        } catch (e) {}
+        return _play.apply(this, arguments);
+      };
 
       /* ---- Voice note: played, how far she listened, finished ---- */
       var voice = document.getElementById('voiceAudio'), furthest = 0;
